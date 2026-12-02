@@ -4,13 +4,14 @@
     import { T } from '@threlte/core';
     import { OrbitControls } from '@threlte/extras';
 
-    import PianoModel from './PianoModel.svelte';
+    import PianoModel from './PianoModels.svelte';
 
     let bodyColor = $state('#171717');
     let lidOpen = $state(true);
     let material = $state('Glossy');
 
     let loaded = $state(false);
+    let loadError = $state('');
 
     const colors = [
         { name: 'Black', value: '#171717' },
@@ -26,8 +27,13 @@
 
         {#if !loaded}
             <div class="loading">
-                <div class="spinner"></div>
-                <p>Loading your piano...</p>
+                {#if loadError}
+                    <p class="error">The piano model could not be loaded.</p>
+                    <p class="error-detail">{loadError}</p>
+                {:else}
+                    <div class="spinner"></div>
+                    <p>Loading your piano...</p>
+                {/if}
             </div>
         {/if}
 
@@ -62,8 +68,15 @@
             <PianoModel
                 {bodyColor}
                 {lidOpen}
-                {material}
-                onLoaded={() => loaded = true}
+                finish={material}
+                onLoaded={() => {
+                    loaded = true;
+                    loadError = '';
+                }}
+                onError={(error) => {
+                    loadError = error.message;
+                    loaded = false;
+                }}
             />
 
         </Canvas>
@@ -186,6 +199,18 @@
         justify-content: center;
         align-items: center;
         background: #e8e4dd;
+    }
+
+    .error {
+        color: #8b2525;
+        font-weight: 600;
+    }
+
+    .error-detail {
+        max-width: 80%;
+        color: #777;
+        font-size: 12px;
+        text-align: center;
     }
 
     .spinner {

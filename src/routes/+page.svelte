@@ -1,6 +1,6 @@
 
 <script>
-    import Configurator from '$lib/components/Configurator.svelte';
+    import Configurator from '#lib/components/Configurator.svelte';
 </script>
 
 <svelte:head>
