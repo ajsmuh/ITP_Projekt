@@ -1,7 +1,6 @@
 
 <script>
-    import { Canvas } from 'threlte';
-    import { T } from '@threlte/core';
+    import { Canvas, T } from '@threlte/core';
     import { OrbitControls } from '@threlte/extras';
 
     import PianoModel from './PianoModels.svelte';

@@ -1,3 +1,4 @@
+
 <script>
     import { GLTF } from '@threlte/extras';
 
@@ -10,49 +11,70 @@
     } = $props();
 
     let pianoScene = $state();
+    let pianoMaterials = $state();
+    let pianoNodes = $state();
 
-    const roughnessValues = {
-        Glossy: 0.12,
-        Matte: 0.85,
-        Satin: 0.4
+    const finishSettings = {
+        Glossy: { roughness: 0.08, metalness: 0.18 },
+        Matte: { roughness: 0.92, metalness: 0 },
+        Satin: { roughness: 0.38, metalness: 0.06 }
     };
 
     $effect(() => {
-        if (!pianoScene) return;
+        if (!pianoMaterials) return;
 
-        pianoScene.traverse((object) => {
-            if (!object.isMesh || !object.material) return;
+        const settings =
+            finishSettings[finish] ?? finishSettings.Satin;
 
-            const materials = Array.isArray(object.material)
-                ? object.material
-                : [object.material];
+        const bodyMaterialNames = [
+        'Black Piano',
+        'Black Piano.001'
+    ];
 
-            materials.forEach((mat) => {
-                if (!mat) return;
+        bodyMaterialNames.forEach((name) => {
+            const mat = pianoMaterials[name];
 
-                // The exported Blender model uses material names rather than
-                // descriptive object names for its piano body.
-                if (mat.name?.startsWith('Black Piano')) {
-                    mat.color?.set(bodyColor);
-                }
-
-                if (mat.name?.startsWith('Black Piano') || mat.name === 'Material.004') {
-                    mat.roughness = roughnessValues[finish] ?? 0.4;
-                    mat.needsUpdate = true;
-                }
-            });
-
-            // Keep compatibility with models that contain a named lid mesh.
-            if (object.name?.toLowerCase().includes('lid')) {
-                object.rotation.z = lidOpen ? -0.5 : 0;
+            if (mat) {
+                mat.color.set(bodyColor);
+                mat.roughness = settings.roughness;
+                mat.metalness = settings.metalness;
+                mat.needsUpdate = true;
             }
         });
     });
+
+  $effect(() => {
+    if (!pianoScene) return;
+
+    const objects = [];
+
+    pianoScene.traverse((object) => {
+        if (!object.isMesh) return;
+
+        object.geometry.computeBoundingBox();
+
+        const box = object.geometry.boundingBox;
+
+        objects.push({
+            name: object.name,
+            x: Number(object.position.x.toFixed(3)),
+            y: Number(object.position.y.toFixed(3)),
+            z: Number(object.position.z.toFixed(3)),
+            width: Number((box.max.x - box.min.x).toFixed(3)),
+            height: Number((box.max.y - box.min.y).toFixed(3)),
+            depth: Number((box.max.z - box.min.z).toFixed(3))
+        });
+    });
+
+    console.table(objects);
+});
 </script>
 
 <GLTF
     url="/models/piano2.glb"
     bind:scene={pianoScene}
+    bind:materials={pianoMaterials}
+    bind:nodes={pianoNodes}
     onload={onLoaded}
     onerror={onError}
 />
