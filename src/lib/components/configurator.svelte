@@ -62,6 +62,8 @@
             <PianoModel
                 {bodyColor}
                 {lidOpen}
+                {material}
+                onLoaded={() => loaded = true}
             />
 
         </Canvas>
